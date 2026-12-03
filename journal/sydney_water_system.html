@@ -1,0 +1,336 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sydney's Integrated Urban Water System</title>
+<style>
+:root {
+  --navy: #17364b;
+  --blue: #367f9d;
+  --light-blue: #e8f3f7;
+  --green: #668c79;
+  --sand: #f5f2eb;
+  --ink: #243642;
+  --muted: #687985;
+  --white: #fff;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #f3f6f7;
+  color: var(--ink);
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+.wrapper {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 36px 22px 42px;
+}
+header { margin-bottom: 24px; }
+.eyebrow {
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+h1 {
+  color: var(--navy);
+  font-size: clamp(27px, 4vw, 39px);
+  line-height: 1.15;
+  margin: 10px 0;
+}
+.subtitle {
+  max-width: 760px;
+  color: var(--muted);
+  line-height: 1.65;
+  font-size: 15px;
+}
+.model {
+  background: white;
+  border: 1px solid #dce5e9;
+  border-radius: 18px;
+  padding: 24px;
+  box-shadow: 0 12px 35px rgba(25,55,70,.06);
+}
+.model-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.model-heading h2 {
+  margin: 0;
+  font-size: 17px;
+  color: var(--navy);
+}
+.hint { font-size: 12px; color: var(--muted); }
+.diagram {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-rows: auto auto auto;
+  gap: 14px;
+  align-items: center;
+}
+.node {
+  border: 1px solid #d8e4e9;
+  border-radius: 13px;
+  min-height: 112px;
+  padding: 17px 12px;
+  text-align: center;
+  background: #f8fbfc;
+  color: var(--navy);
+  cursor: pointer;
+  transition: .2s ease;
+  font: inherit;
+}
+.node:hover {
+  transform: translateY(-3px);
+  border-color: var(--blue);
+  box-shadow: 0 7px 18px rgba(35,90,115,.1);
+}
+.node.active {
+  background: var(--light-blue);
+  border: 2px solid var(--blue);
+  box-shadow: 0 5px 18px rgba(35,90,115,.12);
+}
+.node .symbol {
+  display: block;
+  font-size: 27px;
+  margin-bottom: 8px;
+}
+.node strong { display: block; font-size: 14px; }
+.node small {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 5px;
+}
+.natural { grid-column: 2; grid-row: 1; }
+.supply { grid-column: 1; grid-row: 2; }
+.use { grid-column: 2; grid-row: 2; }
+.storm { grid-column: 3; grid-row: 2; }
+.waste { grid-column: 2; grid-row: 3; }
+.flow {
+  color: var(--blue);
+  text-align: center;
+  font-size: 23px;
+  font-weight: 700;
+  min-height: 22px;
+}
+.flow-a { grid-column: 2; grid-row: 1; align-self: end; margin-bottom: -10px; }
+.flow-b { grid-column: 1; grid-row: 2; justify-self: end; margin-right: -8px; }
+.flow-c { grid-column: 3; grid-row: 2; justify-self: start; margin-left: -8px; }
+.flow-d { grid-column: 2; grid-row: 3; align-self: start; margin-top: -10px; }
+.info {
+  margin-top: 22px;
+  background: #f4f8f9;
+  border-radius: 13px;
+  padding: 22px;
+  border-left: 4px solid var(--blue);
+  min-height: 175px;
+}
+.info-label {
+  color: var(--blue);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+.info h3 { color: var(--navy); margin: 8px 0; font-size: 20px; }
+.info p { color: #526571; line-height: 1.7; font-size: 14px; margin: 8px 0; }
+.relevance {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #dce6e9;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.relevance strong { color: var(--navy); }
+.bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 17px;
+}
+button.reset {
+  background: var(--navy);
+  color: white;
+  border: 0;
+  padding: 10px 17px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 12px;
+}
+button.reset:hover { background: var(--blue); }
+.note {
+  color: #78868e;
+  font-size: 11px;
+  line-height: 1.55;
+  max-width: 650px;
+}
+@media (max-width: 650px) {
+  .wrapper { padding: 22px 12px; }
+  .model { padding: 15px; }
+  .diagram { gap: 8px; }
+  .node { min-height: 105px; padding: 12px 5px; }
+  .node strong { font-size: 12px; }
+  .node small { font-size: 10px; }
+  .node .symbol { font-size: 23px; }
+  .flow { font-size: 17px; }
+}
+</style>
+</head>
+<body>
+<div class="wrapper">
+  <header>
+    <div class="eyebrow">Planet, Place and Power · Sydney</div>
+    <h1>Sydney's Integrated Urban Water System</h1>
+    <p class="subtitle">
+      Explore how natural hydrological processes and engineered infrastructure
+      interact within Sydney's urban landscape. Select each component to
+      discover its function and geographical significance.
+    </p>
+  </header>
+
+  <main class="model">
+    <div class="model-heading">
+      <h2>Explore the system</h2>
+      <span class="hint">Select a component to learn more ↗</span>
+    </div>
+
+    <div class="diagram">
+      <button class="node natural active" data-key="natural">
+        <span class="symbol">🌧️</span>
+        <strong>Natural Hydrological System</strong>
+        <small>Rainfall · Catchments · Rivers</small>
+      </button>
+
+      <div class="flow flow-a">↓</div>
+
+      <button class="node supply" data-key="supply">
+        <span class="symbol">💧</span>
+        <strong>Water Supply</strong>
+        <small>Storage · Treatment · Distribution</small>
+      </button>
+
+      <button class="node use" data-key="use">
+        <span class="symbol">🏙️</span>
+        <strong>Urban Water Use</strong>
+        <small>Homes · Businesses · Industry</small>
+      </button>
+
+      <button class="node storm" data-key="storm">
+        <span class="symbol">🌊</span>
+        <strong>Stormwater</strong>
+        <small>Runoff · Drainage · Waterways</small>
+      </button>
+
+      <div class="flow flow-d">↓</div>
+
+      <button class="node waste" data-key="waste">
+        <span class="symbol">♻️</span>
+        <strong>Wastewater</strong>
+        <small>Collection · Treatment · Reuse</small>
+      </button>
+    </div>
+
+    <section class="info" aria-live="polite">
+      <div class="info-label" id="category">Natural environment</div>
+      <h3 id="title">Natural Hydrological System</h3>
+      <p id="description"></p>
+      <div class="relevance">
+        <strong>Geographical significance:</strong>
+        <span id="relevance"></span>
+      </div>
+    </section>
+
+    <div class="bottom">
+      <span class="note">
+        Note: This is a conceptual model. Arrows indicate broad functional
+        relationships, not verified pipe connections or measured water flows.
+      </span>
+      <button class="reset" id="reset">Reset model ↺</button>
+    </div>
+  </main>
+</div>
+
+<script>
+const content = {
+  natural: {
+    category: "Natural environment",
+    title: "Natural Hydrological System",
+    description:
+      "Rainfall interacts with Sydney's varied terrain. Water moves downhill, accumulates in lower-lying areas, and enters streams, rivers, and larger water bodies. Catchments define the areas that drain towards common outlets.",
+    relevance:
+      "Topography, catchment boundaries, and waterways provide the natural spatial framework within which urban water management takes place."
+  },
+  supply: {
+    category: "Engineered infrastructure",
+    title: "Water Supply",
+    description:
+      "Water supply infrastructure collects, stores, treats, and distributes water. Dams, reservoirs, treatment plants, pumping stations, and pipelines help deliver water to urban users across the metropolitan region.",
+    relevance:
+      "The supply network connects water sources and storage facilities with areas of urban demand. Its layout reflects engineering, operational, and service-area requirements."
+  },
+  use: {
+    category: "Urban environment",
+    title: "Urban Water Use",
+    description:
+      "Households, businesses, public facilities, and industries depend on reliable water services. After use, water may enter wastewater collection systems, while rainfall falling on urban surfaces can become stormwater runoff.",
+    relevance:
+      "Urban land use and population distribution create demand for water services and influence the amount and location of runoff generated across the city."
+  },
+  storm: {
+    category: "Urban drainage",
+    title: "Stormwater",
+    description:
+      "Rainfall that flows over roofs, roads, and other surfaces can enter stormwater drains, channels, and other drainage infrastructure. These systems manage runoff and convey it towards receiving environments.",
+    relevance:
+      "The relationship between impervious surfaces, local topography, drainage pathways, and waterways is important for understanding urban flood and stormwater management."
+  },
+  waste: {
+    category: "Engineered infrastructure",
+    title: "Wastewater",
+    description:
+      "After water is used, wastewater is collected through sewer networks and transported to treatment facilities. Treated wastewater may be discharged into the environment or reused for suitable purposes.",
+    relevance:
+      "Wastewater infrastructure connects urban areas with treatment facilities and receiving environments, forming another major dimension of the city's water system."
+  }
+};
+
+const nodes = document.querySelectorAll(".node");
+const category = document.getElementById("category");
+const title = document.getElementById("title");
+const description = document.getElementById("description");
+const relevance = document.getElementById("relevance");
+
+function selectNode(key) {
+  const item = content[key];
+  nodes.forEach(node =>
+    node.classList.toggle("active", node.dataset.key === key)
+  );
+  category.textContent = item.category;
+  title.textContent = item.title;
+  description.textContent = item.description;
+  relevance.textContent = item.relevance;
+}
+
+nodes.forEach(node => {
+  node.addEventListener("click", () => selectNode(node.dataset.key));
+});
+
+document.getElementById("reset").addEventListener("click", () => {
+  selectNode("natural");
+});
+
+selectNode("natural");
+</script>
+</body>
+</html>

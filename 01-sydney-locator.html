@@ -1,12 +1,189 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sydney’s Water Landscape</title><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><style>*{box-sizing:border-box} :root{--ink:#163b50;--blue:#287b9e;--green:#527c65;--orange:#bc7544;--muted:#526873;--line:#d9e4e7;--paper:#f7faf9}body{margin:0;background:var(--paper);font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink)}main{max-width:1120px;margin:auto;padding:clamp(16px,3vw,32px)}header{border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:18px}.eyebrow{font-size:12px;letter-spacing:.14em;font-weight:750;text-transform:uppercase;color:var(--green)}h1{font-size:clamp(24px,4vw,36px);line-height:1.12;letter-spacing:-.035em;margin:8px 0}h2{font-size:19px;margin:0 0 8px}p{margin:7px 0}header p,.muted{color:var(--muted)}.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}.cols{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:15px}.controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}button{font:inherit;font-size:14px;cursor:pointer;background:white;color:var(--ink);border:1px solid #a9bec7;border-radius:8px;padding:9px 12px;font-weight:650}button:hover{background:#eaf3f6}button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid #d58b4b;outline-offset:3px}a{color:#12658a;text-underline-offset:3px}small,.note{font-size:13px;color:var(--muted);line-height:1.55}.note{margin-top:15px;padding-top:12px;border-top:1px solid var(--line)}.stat{font-size:clamp(28px,5vw,40px);font-weight:750;letter-spacing:-.04em;line-height:1.1;font-variant-numeric:tabular-nums}.kicker{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:700}.statrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.tag{display:inline-block;font-size:12px;padding:3px 8px;border-radius:5px;background:#e8f0ed;color:#315940;font-weight:700}.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--muted);margin:9px 0}.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px}svg{max-width:100%;height:auto;display:block}input[type=range]{width:100%;accent-color:var(--blue)}.field{margin:15px 0}.field label{display:flex;justify-content:space-between;gap:8px;font-weight:650}.field output{font-variant-numeric:tabular-nums;color:var(--blue)}@media(max-width:700px){.cols{grid-template-columns:1fr}main{padding:14px}.panel{padding:12px}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}#map{height:430px;border-radius:10px;background:#e6efed}.place-list{display:grid;gap:5px;margin:12px 0}.place{text-align:left;display:flex;align-items:center}.place[aria-pressed=true] .dot{outline:1px solid white}.detail{border-top:1px solid var(--line);padding-top:13px;min-height:120px}@media(max-width:700px){#map{height:330px}}</style></head><body><main><header><div class="eyebrow">Sydney: Shaped by Water · Planet, Place and Power</div><h1>Sydney’s Water Landscape</h1><p>Select a place to discover its role in the story. The locations are reference points, not a continuous water-flow route.</p></header><div class="cols"><div class="panel"><div id="map" aria-label="Interactive map of Greater Sydney"></div><div id="mapstatus" role="status" class="muted" hidden>Online basemap unavailable. The location guide remains available below.</div><div class="legend"><span><i class="dot" style="background:#527c65"></i>Natural landscape</span><span><i class="dot" style="background:#287b9e"></i>Urban waterways</span><span><i class="dot" style="background:#bc7544"></i>Infrastructure case study</span></div><button id="reset">Show all locations</button></div><div class="panel"><div class="kicker">Explore the study area</div><div id="places" class="place-list"></div><div id="detail" aria-live="polite" class="detail"></div></div></div><div class="note">Locations are approximate reference markers, not infrastructure boundaries, mapped pipes or catchment polygons. The selected catchment outlet is the reported modelled outlet from Chapter 2. Basemap: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>; map interface: Leaflet. Further reading: <a href="https://www.waternsw.com.au/education/learning-about-water/catchments" target="_blank" rel="noopener">WaterNSW catchments</a> · <a href="https://aerotropolisstormwater.mysocialpinpoint.com.au/technical-resources" target="_blank" rel="noopener">Aerotropolis scheme</a> · <a href="https://www.sydneywater.com.au/residential/community/projects-in-your-area/northern-suburbs-ocean-outfall-sewer.html" target="_blank" rel="noopener">NSOOS</a>.</div></main><script>const sites=[
-['Blue Mountains','Katoomba reference point',-33.714,150.312,'#527c65','Ch. 1 · Natural foundation','Elevated inland landscapes help establish the regional terrain and hydrological setting. This marker represents the wider mountain region, not a specific catchment.'],
-['Warragamba Dam','Regional water source',-33.882,150.593,'#bc7544','Ch. 4.2 · Water supply','A major storage facility illustrates how a large upstream catchment and a narrow gorge can provide favourable conditions for water infrastructure.'],
-['Western Sydney Aerotropolis','Airport-area reference point',-33.888,150.715,'#bc7544','Ch. 5.1 & 5.3 · Stormwater planning','The regional stormwater scheme provides a case for comparing mapped waterways with proposed drainage and basin infrastructure.'],
-['Parramatta River','Parramatta reference reach',-33.812,151.010,'#287b9e','Ch. 1.2–3 · Urban drainage','The river and surrounding urban landscape provide context for the relationship between terrain, land cover and mapped drainage.'],
-['Selected watershed outlet','Reported outlet · 391 km²',-33.853,151.202,'#287b9e','Ch. 2.2 · Modelled catchment','The StoryMap reports a 391 km² watershed draining towards this approximate modelled outlet. This is not a marker for the entire Sydney Harbour catchment.'],
-['Sydney Harbour','Harbour reference point',-33.851,151.237,'#287b9e','Ch. 0 & 2 · Coastal setting','An estuarine landscape connects multiple urban waterways with the coast. The marker is illustrative of the wider harbour.'],
-['North Head / Manly','Coastal case-study area',-33.822,151.292,'#bc7544','Ch. 5.2 · Wastewater','The coastal setting of the NSOOS case illustrates the regional reach of engineered wastewater collection. This marker locates the case-study area, not a surveyed facility.']];
-let map=null,markers=[];const list=document.getElementById('places'),detail=document.getElementById('detail');
-function select(i,zoom=true){const s=sites[i];document.querySelectorAll('.place').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));detail.innerHTML=`<div class="kicker">${s[5]}</div><h2>${s[0]}</h2><p>${s[6]}</p><small>${s[1]}</small>`;if(map&&zoom){map.setView([s[2],s[3]],11);markers[i].openPopup();}}
-sites.forEach((s,i)=>{const b=document.createElement('button');b.className='place';b.innerHTML=`<i class="dot" style="background:${s[4]}"></i><span>${s[0]}</span>`;b.onclick=()=>select(i);list.append(b);});select(0,false);
-try{map=L.map('map',{scrollWheelZoom:false});const layer=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);layer.on('tileerror',()=>{document.getElementById('mapstatus').hidden=false;});markers=sites.map((s,i)=>L.circleMarker([s[2],s[3]],{radius:8,color:'#fff',weight:2,fillColor:s[4],fillOpacity:1}).addTo(map).bindPopup(`<strong>${s[0]}</strong><br>${s[1]}`).on('click',()=>select(i,false)));function fit(){map.fitBounds(L.latLngBounds(sites.map(s=>[s[2],s[3]])),{padding:[30,30]});}fit();document.getElementById('reset').onclick=()=>{fit();map.closePopup();};}catch(e){document.getElementById('map').hidden=true;document.getElementById('mapstatus').hidden=false;document.getElementById('reset').disabled=true;}</script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sydney’s Water Landscape</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    :root { --ink:#163b50; --blue:#287b9e; --green:#527c65; --orange:#bc7544; --muted:#526873; --line:#d9e4e7; --paper:#f7faf9; }
+    body { margin:0; background:var(--paper); font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif; color:var(--ink); }
+    main { max-width:1120px; margin:auto; padding:clamp(16px,3vw,32px); }
+    header { border-bottom:1px solid var(--line); padding-bottom:14px; margin-bottom:18px; }
+    .eyebrow { font-size:12px; letter-spacing:.14em; font-weight:750; text-transform:uppercase; color:var(--green); }
+    h1 { font-size:clamp(24px,4vw,36px); line-height:1.12; letter-spacing:-.035em; margin:8px 0; }
+    h2 { font-size:19px; margin:0 0 8px; }
+    p { margin:7px 0; }
+    header p,.muted { color:var(--muted); }
+    .panel { background:white; border:1px solid var(--line); border-radius:14px; padding:16px; min-width:0; }
+    .cols { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(0,1fr); gap:15px; }
+    button { font:inherit; font-size:14px; cursor:pointer; background:white; color:var(--ink); border:1px solid #a9bec7; border-radius:8px; padding:9px 12px; font-weight:650; }
+    button:hover { background:#eaf3f6; }
+    button[aria-pressed=true] { background:var(--ink); color:white; border-color:var(--ink); }
+    button:focus-visible,a:focus-visible,[tabindex]:focus-visible { outline:3px solid #d58b4b; outline-offset:3px; }
+    a { color:#12658a; text-underline-offset:3px; }
+    small,.note { font-size:13px; color:var(--muted); line-height:1.55; }
+    .note { margin-top:15px; padding-top:12px; border-top:1px solid var(--line); }
+    .kicker { font-size:12px; text-transform:uppercase; letter-spacing:.09em; color:var(--muted); font-weight:700; }
+    .legend { display:flex; flex-wrap:wrap; gap:12px; font-size:13px; color:var(--muted); margin:9px 0; }
+    .dot { display:inline-block; width:11px; height:11px; border-radius:50%; margin-right:5px; }
+    #map { height:430px; border-radius:10px; background:#e6efed; }
+    .place-list { display:grid; gap:5px; margin:12px 0; }
+    .place { width:100%; text-align:left; display:flex; align-items:center; gap:2px; }
+    .place[aria-pressed=true] .dot { outline:1px solid white; }
+    .detail { border-top:1px solid var(--line); padding-top:13px; min-height:120px; }
+    @media(max-width:700px) { .cols { grid-template-columns:1fr; } main { padding:14px; } .panel { padding:12px; } #map { height:330px; } }
+    @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none!important; transition:none!important; } }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="eyebrow">Sydney: Shaped by Water · Planet, Place and Power</div>
+    <h1>Sydney’s Water Landscape</h1>
+    <p>Follow the places in the order they appear in the story, from Sydney’s coastal setting to its natural drainage, water services and two infrastructure cases. These are reference locations, not a continuous water-flow route.</p>
+  </header>
+  <div class="cols">
+    <section class="panel" aria-label="Map and legend">
+      <div id="map" aria-label="Interactive locator map of Greater Sydney"></div>
+      <div id="mapstatus" role="status" class="muted" hidden>Online map tiles are unavailable. The ordered location guide remains available.</div>
+      <div class="legend">
+        <span><i class="dot" style="background:#527c65"></i>Natural landscape</span>
+        <span><i class="dot" style="background:#287b9e"></i>Waterways and catchment</span>
+        <span><i class="dot" style="background:#bc7544"></i>Infrastructure case</span>
+      </div>
+      <button id="reset" type="button">Show all locations</button>
+    </section>
+    <section class="panel" aria-label="Places in StoryMap order">
+      <div class="kicker">Places in story order</div>
+      <div id="places" class="place-list"></div>
+      <div id="detail" aria-live="polite" class="detail"></div>
+    </section>
+  </div>
+  <div class="note">
+    Markers are approximate reference points, not infrastructure boundaries, surveyed pipe routes or watershed polygons. The 391 km² outlet label reports the StoryMap’s modelled result; its marker is approximate. Basemap: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>; map interface: Leaflet. Further reading: <a href="https://www.sydneywater.com.au/residential/community/projects-in-your-area/western-sydney-aerotropolis-stormwater.html" target="_blank" rel="noopener">Sydney Water’s Aerotropolis stormwater project</a> · <a href="https://www.sydneywater.com.au/residential/community/projects-in-your-area/northern-suburbs-ocean-outfall-sewer.html" target="_blank" rel="noopener">Sydney Water’s NSOOS project</a>.
+  </div>
+</main>
+<script>
+const sites = [
+  {
+    name: "Sydney Harbour",
+    subtitle: "Opening coastal reference point",
+    lat: -33.851, lon: 151.237, color: "#287b9e",
+    chapter: "Introduction · Coastal setting",
+    detail: "The harbour introduces Sydney’s coastal setting and the connected waterways that frame the opening question. This marker is not a watershed outlet."
+  },
+  {
+    name: "Blue Mountains",
+    subtitle: "Katoomba reference point",
+    lat: -33.714, lon: 150.312, color: "#527c65",
+    chapter: "Chapter 1 · Natural foundation",
+    detail: "The elevated inland landscape provides regional terrain context. The marker represents the wider Blue Mountains region, not a specific water source or catchment boundary."
+  },
+  {
+    name: "Parramatta River",
+    subtitle: "Parramatta reference reach",
+    lat: -33.812, lon: 151.010, color: "#287b9e",
+    chapter: "Chapter 1 · Terrain and drainage",
+    detail: "This reach helps locate the terrain and mapped drainage discussion. The map shows geographical context; it does not calculate flow direction, accumulation or flood extent."
+  },
+  {
+    name: "Selected watershed outlet",
+    subtitle: "Reported outlet · 391 km²",
+    lat: -33.853, lon: 151.202, color: "#287b9e",
+    chapter: "Chapters 2–3 · Modelled catchment and land cover",
+    detail: "The StoryMap reports a watershed of approximately 391 km² at this modelled outlet. The marker is approximate and should not be read as the boundary of all Sydney Harbour drainage."
+  },
+  {
+    name: "Warragamba Dam",
+    subtitle: "Regional drinking-water system",
+    lat: -33.882, lon: 150.593, color: "#bc7544",
+    chapter: "Chapter 4 · Bringing water into the city",
+    detail: "This reference point introduces Sydney’s regional water-supply network and the relationship between upstream catchments and engineered storage."
+  },
+  {
+    name: "Western Sydney Aerotropolis",
+    subtitle: "Regional stormwater planning area",
+    lat: -33.888, lon: 150.715, color: "#bc7544",
+    chapter: "Chapter 5 · Aerotropolis stormwater case",
+    detail: "The primary planning case examines how Sydney Water’s regional stormwater scheme responds to growth and waterway-health objectives in the Wianamatta–South Creek catchment."
+  },
+  {
+    name: "North Head / Manly",
+    subtitle: "Wastewater infrastructure reference area",
+    lat: -33.822, lon: 151.292, color: "#bc7544",
+    chapter: "Chapter 5 · NSOOS and Northside Storage Tunnel",
+    detail: "This comparative wastewater case distinguishes the Northern Suburbs Ocean Outfall Sewer (NSOOS) from the separate Northside Storage Tunnel (NST). The marker locates the general case area, not a surveyed facility."
+  }
+];
+
+let map = null;
+let markers = [];
+const list = document.getElementById("places");
+const detail = document.getElementById("detail");
+
+function selectPlace(index, zoom = true) {
+  const place = sites[index];
+  document.querySelectorAll(".place").forEach((button, buttonIndex) => {
+    button.setAttribute("aria-pressed", String(buttonIndex === index));
+  });
+  detail.innerHTML =
+    '<div class="kicker">' + place.chapter + '</div>' +
+    '<h2>' + place.name + '</h2>' +
+    '<p>' + place.detail + '</p>' +
+    '<small>' + place.subtitle + '</small>';
+  if (map && zoom) {
+    map.setView([place.lat, place.lon], 11);
+    markers[index].openPopup();
+  }
+}
+
+sites.forEach((place, index) => {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "place";
+  button.setAttribute("aria-pressed", "false");
+  button.innerHTML =
+    '<i class="dot" style="background:' + place.color + '"></i>' +
+    '<span>' + (index + 1) + '. ' + place.name + '</span>';
+  button.addEventListener("click", () => selectPlace(index));
+  list.append(button);
+});
+selectPlace(0, false);
+
+try {
+  if (!window.L) throw new Error("Leaflet did not load");
+  map = L.map("map", { scrollWheelZoom: false });
+  const tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+  }).addTo(map);
+  tiles.on("tileerror", () => {
+    document.getElementById("mapstatus").hidden = false;
+  });
+  markers = sites.map((place, index) => {
+    return L.circleMarker([place.lat, place.lon], {
+      radius: 8, color: "#fff", weight: 2, fillColor: place.color, fillOpacity: 1
+    }).addTo(map)
+      .bindPopup("<strong>" + (index + 1) + ". " + place.name + "</strong><br>" + place.subtitle)
+      .on("click", () => selectPlace(index, false));
+  });
+  function fitAllLocations() {
+    map.fitBounds(L.latLngBounds(sites.map(place => [place.lat, place.lon])), { padding: [30, 30] });
+  }
+  fitAllLocations();
+  document.getElementById("reset").addEventListener("click", () => {
+    fitAllLocations();
+    map.closePopup();
+    selectPlace(0, false);
+  });
+} catch (error) {
+  document.getElementById("map").hidden = true;
+  document.getElementById("mapstatus").hidden = false;
+  document.getElementById("reset").disabled = true;
+}
+</script>
+</body>
+</html>

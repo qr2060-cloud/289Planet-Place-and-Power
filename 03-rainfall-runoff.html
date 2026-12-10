@@ -1,1 +1,177 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>From Rainfall to Runoff</title><style>*{box-sizing:border-box} :root{--ink:#163b50;--blue:#287b9e;--green:#527c65;--orange:#bc7544;--muted:#526873;--line:#d9e4e7;--paper:#f7faf9}body{margin:0;background:var(--paper);font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink)}main{max-width:1120px;margin:auto;padding:clamp(16px,3vw,32px)}header{border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:18px}.eyebrow{font-size:12px;letter-spacing:.14em;font-weight:750;text-transform:uppercase;color:var(--green)}h1{font-size:clamp(24px,4vw,36px);line-height:1.12;letter-spacing:-.035em;margin:8px 0}h2{font-size:19px;margin:0 0 8px}p{margin:7px 0}header p,.muted{color:var(--muted)}.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}.cols{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:15px}.controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}button{font:inherit;font-size:14px;cursor:pointer;background:white;color:var(--ink);border:1px solid #a9bec7;border-radius:8px;padding:9px 12px;font-weight:650}button:hover{background:#eaf3f6}button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid #d58b4b;outline-offset:3px}a{color:#12658a;text-underline-offset:3px}small,.note{font-size:13px;color:var(--muted);line-height:1.55}.note{margin-top:15px;padding-top:12px;border-top:1px solid var(--line)}.stat{font-size:clamp(28px,5vw,40px);font-weight:750;letter-spacing:-.04em;line-height:1.1;font-variant-numeric:tabular-nums}.kicker{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:700}.statrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.tag{display:inline-block;font-size:12px;padding:3px 8px;border-radius:5px;background:#e8f0ed;color:#315940;font-weight:700}.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--muted);margin:9px 0}.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px}svg{max-width:100%;height:auto;display:block}input[type=range]{width:100%;accent-color:var(--blue)}.field{margin:15px 0}.field label{display:flex;justify-content:space-between;gap:8px;font-weight:650}.field output{font-variant-numeric:tabular-nums;color:var(--blue)}@media(max-width:700px){.cols{grid-template-columns:1fr}main{padding:14px}.panel{padding:12px}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}.waterbar{display:flex;height:18px;background:#a9c4ae;border-radius:6px;overflow:hidden;margin-top:15px}.waterbar div{background:var(--blue);transition:width .2s}</style></head><body><main><header><div class="eyebrow">Sydney: Shaped by Water · Planet, Place and Power</div><h1>From Rainfall to Runoff</h1><p>An illustrative scenario model: change rainfall and impervious surface cover to explore a possible hydrological mechanism.</p></header><div class="cols"><section class="panel"><div class="tag">Illustrative model · not Sydney observations</div><div class="field"><label for="rain">Rainfall depth <output id="rainOut">50 mm</output></label><input id="rain" type="range" min="0" max="150" step="5" value="50"></div><div class="field"><label for="imp">Impervious surface share <output id="impOut">60%</output></label><input id="imp" type="range" min="0" max="100" step="5" value="60"></div><div class="controls"><button data-preset="20">More permeable · 20%</button><button data-preset="80">More impervious · 80%</button><button id="reset">Reset</button></div><svg viewBox="0 0 480 205" role="img" aria-label="Conceptual cross-section showing rainfall and surface runoff"><rect width="480" height="205" rx="9" fill="#e7f2f6"/><g id="drops"></g><rect y="132" width="480" height="73" fill="#c4b496"/><rect id="green" y="123" height="9" fill="#5e9270"/><rect id="paved" y="123" height="9" fill="#7d8991"/><g id="land"></g><path id="flow" d="M0 139 Q240 145 470 157" fill="none" stroke="#287b9e" stroke-linecap="round"/><text x="12" y="194" font-size="11" fill="#4d635c">Illustrative surface cross-section</text></svg></section><section class="panel" aria-live="polite"><div class="kicker">Estimated direct runoff depth</div><div class="stat" id="runoff">29.5 mm</div><p class="muted">Scenario result, not a measured flow or flood prediction.</p><div class="statrow" style="margin-top:20px"><div><div class="kicker">Runoff coefficient</div><div class="stat" id="coefficient" style="font-size:30px">0.59</div></div><div><div class="kicker">Other pathways</div><div class="stat" id="other" style="font-size:30px">20.5 mm</div></div></div><div class="waterbar" aria-hidden="true"><div id="runbar"></div></div><div class="legend"><span><i class="dot" style="background:#287b9e"></i>Runoff</span><span><i class="dot" style="background:#a9c4ae"></i>Other pathways</span></div><p id="interpret"></p><div class="note"><strong>Model:</strong> R = P × [0.20(1 − f) + 0.85f], where P is rainfall depth and f is impervious fraction. Coefficients 0.20 and 0.85 are author-selected illustrative assumptions, not calibrated Sydney values. Other pathways may include infiltration, storage and evaporation. The model omits soils, slope, drainage capacity, storm duration and antecedent moisture.</div></section></div><div class="note">Use alongside the Chapter 3 land-cover maps. Built-up land is a proxy for potential imperviousness; the slider is not estimated from Sentinel-2 classifications. This model explains a simplified mechanism, not empirical infrastructure performance.</div></main><script>const rain=document.getElementById('rain'),imp=document.getElementById('imp');const by=id=>document.getElementById(id);function update(){const P=+rain.value,f=+imp.value/100,C=.20*(1-f)+.85*f,R=P*C;by('rainOut').textContent=P+' mm';by('impOut').textContent=Math.round(f*100)+'%';by('runoff').textContent=R.toFixed(1)+' mm';by('coefficient').textContent=C.toFixed(2);by('other').textContent=(P-R).toFixed(1)+' mm';by('runbar').style.width=(P?C*100:0)+'%';by('interpret').textContent=P===0?'Without rainfall, this simplified model produces no rainfall-generated runoff.':`Under these assumptions, ${(C*100).toFixed(0)}% of rainfall becomes direct runoff. At fixed rainfall, increasing impervious cover increases estimated runoff.`;const x=480*(1-f);by('green').setAttribute('width',x);by('paved').setAttribute('x',x);by('paved').setAttribute('width',480-x);by('drops').innerHTML=Array.from({length:30},(_,i)=>`<path d="M${12+(i%15)*31} ${14+Math.floor(i/15)*34} l-4 12" stroke="#398eae" stroke-width="2" opacity="${P/150*.85}"/>`).join('');by('land').innerHTML=Array.from({length:12},(_,i)=>{let xx=20+i*40;return xx<x?`<rect x="${xx-2}" y="100" width="4" height="23" fill="#8d7355"/><circle cx="${xx}" cy="93" r="12" fill="#5e9270"/>`:`<rect x="${xx-14}" y="${82-i%3*9}" width="28" height="${41+i%3*9}" rx="1" fill="#788891"/><rect x="${xx-8}" y="${91-i%3*9}" width="6" height="8" fill="#d8e9ef"/>`;}).join('');by('flow').setAttribute('d',`M${x} 137 Q${(x+480)/2} 140 476 157`);by('flow').setAttribute('stroke-width',Math.min(13,1+R/10));by('flow').setAttribute('opacity',P&&f?.9:0);}rain.oninput=imp.oninput=update;document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{imp.value=b.dataset.preset;update()});by('reset').onclick=()=>{rain.value=50;imp.value=60;update()};update();</script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rainfall–Runoff Scenario for Aerotropolis Drainage Planning</title>
+  <style>
+    * { box-sizing:border-box; }
+    :root { --ink:#163b50; --blue:#287b9e; --green:#527c65; --orange:#bc7544; --muted:#526873; --line:#d9e4e7; --paper:#f7faf9; }
+    body { margin:0; background:var(--paper); font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif; color:var(--ink); }
+    main { max-width:1120px; margin:auto; padding:clamp(16px,3vw,32px); }
+    header { border-bottom:1px solid var(--line); padding-bottom:14px; margin-bottom:18px; }
+    .eyebrow { font-size:12px; letter-spacing:.14em; font-weight:750; text-transform:uppercase; color:var(--green); }
+    h1 { font-size:clamp(24px,4vw,36px); line-height:1.12; letter-spacing:-.035em; margin:8px 0; }
+    h2 { font-size:19px; margin:0 0 8px; }
+    p { margin:7px 0; }
+    header p,.muted { color:var(--muted); }
+    .panel { background:white; border:1px solid var(--line); border-radius:14px; padding:16px; min-width:0; }
+    .cols { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(0,1fr); gap:15px; }
+    .controls { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0; }
+    button { font:inherit; font-size:14px; cursor:pointer; background:white; color:var(--ink); border:1px solid #a9bec7; border-radius:8px; padding:9px 12px; font-weight:650; }
+    button:hover { background:#eaf3f6; }
+    button:focus-visible,a:focus-visible,input:focus-visible { outline:3px solid #d58b4b; outline-offset:3px; }
+    a { color:#12658a; text-underline-offset:3px; }
+    small,.note { font-size:13px; color:var(--muted); line-height:1.55; }
+    .note { margin-top:15px; padding-top:12px; border-top:1px solid var(--line); }
+    .stat { font-size:clamp(28px,5vw,40px); font-weight:750; letter-spacing:-.04em; line-height:1.1; font-variant-numeric:tabular-nums; }
+    .kicker { font-size:12px; text-transform:uppercase; letter-spacing:.09em; color:var(--muted); font-weight:700; }
+    .statrow { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    .tag { display:inline-block; font-size:12px; padding:3px 8px; border-radius:5px; background:#e8f0ed; color:#315940; font-weight:700; }
+    .legend { display:flex; flex-wrap:wrap; gap:12px; font-size:13px; color:var(--muted); margin:9px 0; }
+    .dot { display:inline-block; width:11px; height:11px; border-radius:50%; margin-right:5px; }
+    svg { max-width:100%; height:auto; display:block; }
+    input[type=range] { width:100%; accent-color:var(--blue); }
+    .field { margin:15px 0; }
+    .field label { display:flex; justify-content:space-between; gap:8px; font-weight:650; }
+    .field output { font-variant-numeric:tabular-nums; color:var(--blue); }
+    .waterbar { display:flex; height:18px; background:#a9c4ae; border-radius:6px; overflow:hidden; margin-top:15px; }
+    .waterbar div { background:var(--blue); transition:width .2s; }
+    @media(max-width:700px) { .cols { grid-template-columns:1fr; } main { padding:14px; } .panel { padding:12px; } }
+    @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none!important; transition:none!important; } }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="eyebrow">Sydney: Shaped by Water · Chapter 3 and Chapter 5</div>
+    <h1>Rainfall–Runoff Scenario for Aerotropolis Drainage Planning</h1>
+    <p>This conceptual event scenario links the urban-runoff mechanism to regional stormwater planning in the Western Sydney Aerotropolis. It is an illustration of design pressures, not a historical trend or a Sydney Water design model.</p>
+  </header>
+  <div class="cols">
+    <section class="panel" aria-label="Scenario controls and land-cover illustration">
+      <div class="tag">Illustrative inputs · not local design values</div>
+      <div class="field">
+        <label for="rain">Rainfall depth <output id="rainOut">50 mm</output></label>
+        <input id="rain" type="range" min="0" max="150" step="5" value="50">
+      </div>
+      <div class="field">
+        <label for="imp">Impervious surface share <output id="impOut">60%</output></label>
+        <input id="imp" type="range" min="0" max="100" step="5" value="60">
+      </div>
+      <div class="controls">
+        <button type="button" data-preset="20">More permeable · 20%</button>
+        <button type="button" data-preset="80">More impervious · 80%</button>
+        <button type="button" id="reset">Reset scenario</button>
+      </div>
+      <svg viewBox="0 0 480 205" role="img" aria-label="Conceptual land cover cross-section: vegetation and buildings change with the impervious surface slider">
+        <rect width="480" height="205" rx="9" fill="#e7f2f6"/>
+        <g id="drops"></g>
+        <rect y="132" width="480" height="73" fill="#c4b496"/>
+        <rect id="green" y="123" height="9" fill="#5e9270"/>
+        <rect id="paved" y="123" height="9" fill="#7d8991"/>
+        <g id="land"></g>
+        <path id="flow" d="M0 139 Q240 145 470 157" fill="none" stroke="#287b9e" stroke-linecap="round"/>
+        <text x="12" y="194" font-size="11" fill="#4d635c">Conceptual land-cover cross-section</text>
+      </svg>
+      <p class="muted">Design question: as hard surfaces increase, where will runoff be slowed, conveyed, treated, harvested and reused?</p>
+    </section>
+    <section class="panel" aria-live="polite">
+      <div class="kicker">Illustrative direct runoff depth</div>
+      <div class="stat" id="runoff">29.5 mm</div>
+      <p class="muted">A scenario result, not a measured flow, flood prediction or infrastructure capacity.</p>
+      <div class="statrow" style="margin-top:20px">
+        <div>
+          <div class="kicker">Runoff coefficient</div>
+          <div class="stat" id="coefficient" style="font-size:30px">0.59</div>
+        </div>
+        <div>
+          <div class="kicker">Other pathways</div>
+          <div class="stat" id="other" style="font-size:30px">20.5 mm</div>
+        </div>
+      </div>
+      <div class="waterbar" aria-hidden="true"><div id="runbar"></div></div>
+      <div class="legend">
+        <span><i class="dot" style="background:#287b9e"></i>Direct runoff</span>
+        <span><i class="dot" style="background:#a9c4ae"></i>Other pathways</span>
+      </div>
+      <p id="interpret" aria-live="polite"></p>
+      <div class="note">
+        <strong>Model:</strong> R = P × [0.20(1 − f) + 0.85f], where P is rainfall depth and f is the impervious fraction. The coefficients 0.20 and 0.85 are author-selected illustrative assumptions, not calibrated Aerotropolis values. At 50 mm of rain, the model gives 16.5 mm of runoff at 20% imperviousness and 36 mm at 80%.
+      </div>
+    </section>
+  </div>
+  <div class="note">
+    <strong>Planning connection.</strong> Sydney Water’s Aerotropolis scheme is planned to meet NSW waterway-health targets for the Wianamatta–South Creek catchment. Its regional network includes naturalised channels and creek lines for flood conveyance, and wetlands to treat, harvest and recycle stormwater. This illustration explains a runoff pressure that planning must address; it does not reproduce the scheme’s design calculations or test its performance. See <a href="https://www.sydneywater.com.au/residential/community/projects-in-your-area/western-sydney-aerotropolis-stormwater.html" target="_blank" rel="noopener">Sydney Water’s Aerotropolis stormwater project</a>.
+  </div>
+  <div class="note">
+    This is a simplified single-event model. Built-up land in the Chapter 3 maps is only a proxy for imperviousness, and the slider values are not calculated from the Sentinel-2 classification. The model omits storm duration and intensity, soil, slope, antecedent moisture, drainage capacity, storage design and catchment area. It cannot establish actual flow, flood risk, a design storm, or whether a proposed asset meets a target.
+  </div>
+</main>
+<script>
+const rain = document.getElementById("rain");
+const impervious = document.getElementById("imp");
+const byId = id => document.getElementById(id);
+
+function updateScenario() {
+  const rainfall = Number(rain.value);
+  const fraction = Number(impervious.value) / 100;
+  const coefficient = 0.20 * (1 - fraction) + 0.85 * fraction;
+  const runoff = rainfall * coefficient;
+
+  byId("rainOut").textContent = rainfall + " mm";
+  byId("impOut").textContent = Math.round(fraction * 100) + "%";
+  byId("runoff").textContent = runoff.toFixed(1) + " mm";
+  byId("coefficient").textContent = coefficient.toFixed(2);
+  byId("other").textContent = (rainfall - runoff).toFixed(1) + " mm";
+  byId("runbar").style.width = (rainfall ? coefficient * 100 : 0) + "%";
+  byId("interpret").textContent = rainfall === 0
+    ? "With no rainfall in this scenario, the simplified model produces no rainfall-generated runoff."
+    : "Under these assumptions, " + (coefficient * 100).toFixed(0) +
+      "% of rainfall becomes direct runoff. With rainfall held constant, a larger impervious share raises the illustrative runoff depth.";
+
+  const permeableWidth = 480 * (1 - fraction);
+  byId("green").setAttribute("width", permeableWidth);
+  byId("paved").setAttribute("x", permeableWidth);
+  byId("paved").setAttribute("width", 480 - permeableWidth);
+  byId("drops").innerHTML = Array.from({ length: 30 }, (_, index) => {
+    const x = 12 + (index % 15) * 31;
+    const y = 14 + Math.floor(index / 15) * 34;
+    const opacity = rainfall / 150 * 0.85;
+    return '<path d="M' + x + ' ' + y + ' l-4 12" stroke="#398eae" stroke-width="2" opacity="' + opacity + '"/>';
+  }).join("");
+  byId("land").innerHTML = Array.from({ length: 12 }, (_, index) => {
+    const x = 20 + index * 40;
+    if (x < permeableWidth) {
+      return '<rect x="' + (x - 2) + '" y="100" width="4" height="23" fill="#8d7355"/>' +
+        '<circle cx="' + x + '" cy="93" r="12" fill="#5e9270"/>';
+    }
+    const top = 82 - (index % 3) * 9;
+    const height = 41 + (index % 3) * 9;
+    const windowY = 91 - (index % 3) * 9;
+    return '<rect x="' + (x - 14) + '" y="' + top + '" width="28" height="' + height + '" rx="1" fill="#788891"/>' +
+      '<rect x="' + (x - 8) + '" y="' + windowY + '" width="6" height="8" fill="#d8e9ef"/>';
+  }).join("");
+  byId("flow").setAttribute("d", "M" + permeableWidth + " 137 Q" +
+    ((permeableWidth + 480) / 2) + " 140 476 157");
+  byId("flow").setAttribute("stroke-width", Math.min(13, 1 + runoff / 10));
+  byId("flow").setAttribute("opacity", rainfall > 0 && fraction > 0 ? 0.9 : 0);
+}
+
+rain.addEventListener("input", updateScenario);
+impervious.addEventListener("input", updateScenario);
+document.querySelectorAll("[data-preset]").forEach(button => {
+  button.addEventListener("click", () => {
+    impervious.value = button.dataset.preset;
+    updateScenario();
+  });
+});
+byId("reset").addEventListener("click", () => {
+  rain.value = 50;
+  impervious.value = 60;
+  updateScenario();
+});
+updateScenario();
+</script>
+</body>
+</html>
